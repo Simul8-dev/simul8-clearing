@@ -202,12 +202,20 @@ pub async fn report(
 /// `GET /v1/regulatory/jurisdictions` - the regimes the portal accepts.
 #[utoipa::path(get, path = "/v1/regulatory/jurisdictions", tag = "regulatory",
     responses((status = 200, description = "The accepted regimes")))]
-pub async fn jurisdictions() -> Json<Value> {
-    Json(json!({
+pub async fn jurisdictions(
+    State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
+) -> Result<Json<Value>, (axum::http::StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "regulatory").await
+    {
+        return Err((status, msg));
+    }
+    Ok(Json(json!({
         "simulator": "regulatory",
         "jurisdictions": ["iiroc", "cat", "mifir", "fca", "emir", "dodd_frank"],
         "report_classes": ["order_new", "order_modify", "order_cancel", "trade", "quote"],
-    }))
+    })))
 }
 
 #[cfg(test)]

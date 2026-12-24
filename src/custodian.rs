@@ -170,7 +170,15 @@ pub async fn move_asset(
 /// `GET /v1/custody/balances` - the seeded treasury balances (MKT-7).
 #[utoipa::path(get, path = "/v1/custody/balances", tag = "custody",
     responses((status = 200, description = "The seeded custody balances")))]
-pub async fn balances() -> Json<Value> {
+pub async fn balances(
+    State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
+) -> Result<Json<Value>, (axum::http::StatusCode, String)> {
+    if let Err((status, msg)) =
+        simul8::runtime::gate_protocol(&state.runtime, state.env_id, &headers, "custodian").await
+    {
+        return Err((status, msg));
+    }
     let assets = ["BTC", "ETH"];
     let rows: Vec<Value> = assets
         .iter()
@@ -182,10 +190,10 @@ pub async fn balances() -> Json<Value> {
             })
         })
         .collect();
-    Json(json!({
+    Ok(Json(json!({
         "simulator": "custodian",
         "balances": rows,
-    }))
+    })))
 }
 
 #[cfg(test)]

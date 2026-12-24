@@ -1,0 +1,161 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Simul8:Clearing",
+    "description": "Simul8:Clearing - the clearing house, custodian and regulatory portal simulator",
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/v1/ccp/cds": {
+      "post": {
+        "tags": [
+          "ccp"
+        ],
+        "summary": "`POST /v1/ccp/cds` - render one CDS transmission for a trade set (MKT-6).",
+        "description": "# Errors\nReturns 422 when the trade set is malformed.",
+        "operationId": "render_cds",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered CDS transmission"
+          },
+          "422": {
+            "description": "Malformed trade set"
+          }
+        }
+      }
+    },
+    "/v1/ccp/novate": {
+      "post": {
+        "tags": [
+          "ccp"
+        ],
+        "summary": "`POST /v1/ccp/novate` - answer a trade novation with a CCP trade reference\n(MKT-6).",
+        "description": "The CCP substitutes itself for the counterparty: the answer carries the\nCCP's own trade reference and the novation status. A scene can reject the\nnovation.\n\n# Errors\nReturns 422 when the scene is unknown.",
+        "operationId": "novate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The novation answer"
+          },
+          "422": {
+            "description": "Unknown scene"
+          }
+        }
+      }
+    },
+    "/v1/custody/balances": {
+      "get": {
+        "tags": [
+          "custody"
+        ],
+        "summary": "`GET /v1/custody/balances` - the seeded treasury balances (MKT-7).",
+        "operationId": "balances",
+        "responses": {
+          "200": {
+            "description": "The seeded custody balances"
+          }
+        }
+      }
+    },
+    "/v1/custody/move": {
+      "post": {
+        "tags": [
+          "custody"
+        ],
+        "summary": "`POST /v1/custody/move` - apply one custody deposit or withdrawal (MKT-7).",
+        "description": "The request names the account, the asset, the movement, the quantity (in\nraw units) and the `tx_ref`. A repeated `tx_ref` in the same request set is\na duplicate answer, matching the custodian's idempotency contract.\n\n# Errors\nReturns 422 when the movement is unknown, the asset is unknown or the\nquantity is not a positive integer.",
+        "operationId": "move_asset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The movement outcome"
+          },
+          "422": {
+            "description": "Unknown movement, asset or quantity"
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "`GET /v1/health` - liveness probe.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Service is alive"
+          }
+        }
+      }
+    },
+    "/v1/regulatory/jurisdictions": {
+      "get": {
+        "tags": [
+          "regulatory"
+        ],
+        "summary": "`GET /v1/regulatory/jurisdictions` - the regimes the portal accepts.",
+        "operationId": "jurisdictions",
+        "responses": {
+          "200": {
+            "description": "The accepted regimes"
+          }
+        }
+      }
+    },
+    "/v1/regulatory/report": {
+      "post": {
+        "tags": [
+          "regulatory"
+        ],
+        "summary": "`POST /v1/regulatory/report` - accept one formatted report and answer it\n(MKT-8).",
+        "description": "# Errors\nReturns 422 when the jurisdiction, report class or answer scene is unknown.",
+        "operationId": "report",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The portal's answer"
+          },
+          "422": {
+            "description": "Unknown jurisdiction, class or scene"
+          }
+        }
+      }
+    }
+  },
+  "components": {}
+}
